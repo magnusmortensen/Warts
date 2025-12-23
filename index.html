@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hogwarts Application</title>
+    <style>
+      :root {
+        --ink: #efe5d0;
+        --parchment: #f5ead3;
+        --gold: #c9a34d;
+        --forest: #244a33;
+        --scarlet: #9b2a24;
+        --shadow: rgba(7, 6, 5, 0.55);
+        --midnight: #0f1012;
+        --ink-muted: rgba(239, 229, 208, 0.78);
+        --scroll-texture: url("scroll.png");
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        color: var(--ink);
+        font-family: "Garamond", "Palatino Linotype", "Book Antiqua", serif;
+        background:
+          radial-gradient(circle at 15% 15%, rgba(83, 67, 32, 0.5), transparent 48%),
+          radial-gradient(circle at 80% 10%, rgba(37, 58, 42, 0.65), transparent 44%),
+          radial-gradient(circle at 50% 80%, rgba(120, 90, 39, 0.35), transparent 50%),
+          linear-gradient(160deg, #0c0c0f 0%, #171418 45%, #201814 100%);
+        min-height: 100vh;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: var(--scroll-texture);
+        background-size: cover;
+        background-position: center;
+        opacity: 0.45;
+        mix-blend-mode: overlay;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .page {
+        display: none;
+        min-height: 100vh;
+        padding: 24px 18px 40px;
+        animation: fadeIn 0.7s ease-out;
+        position: relative;
+        z-index: 1;
+      }
+
+      .page.active {
+        display: block;
+      }
+
+      .card {
+        background: rgba(20, 19, 18, 0.92);
+        border: 1px solid rgba(201, 163, 77, 0.35);
+        box-shadow: 0 24px 50px var(--shadow);
+        border-radius: 22px;
+        padding: 26px 22px 30px;
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+      }
+
+      .card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: var(--scroll-texture);
+        background-size: cover;
+        background-position: center;
+        opacity: 0.2;
+        mix-blend-mode: soft-light;
+        pointer-events: none;
+      }
+
+      .card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: repeating-linear-gradient(
+          135deg,
+          rgba(201, 163, 77, 0.08) 0,
+          rgba(201, 163, 77, 0.08) 12px,
+          transparent 12px,
+          transparent 24px
+        );
+        pointer-events: none;
+      }
+
+      h1,
+      h2 {
+        font-family: "Copperplate", "Gill Sans", serif;
+        letter-spacing: 1px;
+        margin: 0 0 12px;
+      }
+
+      h1 {
+        font-size: 2.1rem;
+        text-transform: uppercase;
+        color: var(--parchment);
+      }
+
+      h2 {
+        font-size: 1.6rem;
+        color: var(--gold);
+      }
+
+      p {
+        line-height: 1.5;
+        margin: 0 0 16px;
+      }
+
+      .crest {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        margin: 10px auto 18px;
+        border: 3px solid var(--gold);
+        background:
+          radial-gradient(circle, rgba(244, 230, 200, 0.9), rgba(166, 125, 56, 0.65)),
+          linear-gradient(135deg, rgba(28, 46, 34, 0.85), rgba(125, 36, 28, 0.85));
+        display: grid;
+        place-items: center;
+        color: var(--parchment);
+        font-size: 2.2rem;
+        font-family: "Copperplate", "Gill Sans", serif;
+        text-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: none;
+        background: var(--forest);
+        color: var(--parchment);
+        padding: 14px 22px;
+        border-radius: 999px;
+        font-size: 1rem;
+        font-family: "Copperplate", "Gill Sans", serif;
+        letter-spacing: 0.5px;
+        cursor: pointer;
+        box-shadow: 0 12px 24px rgba(6, 9, 7, 0.6);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .button.secondary {
+        background: var(--scarlet);
+      }
+
+      .button:active {
+        transform: translateY(2px);
+        box-shadow: 0 8px 16px rgba(31, 61, 44, 0.25);
+      }
+
+      .intro-grid {
+        display: grid;
+        gap: 18px;
+      }
+
+      .seal {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--gold);
+        font-weight: 600;
+        background: rgba(201, 163, 77, 0.15);
+        padding: 6px 14px;
+        border-radius: 999px;
+      }
+
+      form {
+        display: grid;
+        gap: 14px;
+        margin-top: 18px;
+      }
+
+      label {
+        font-size: 0.95rem;
+        font-weight: 600;
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      input {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid rgba(201, 163, 77, 0.4);
+        background: rgba(30, 28, 26, 0.85);
+        color: var(--parchment);
+        font-family: "Garamond", "Palatino Linotype", "Book Antiqua", serif;
+        font-size: 1rem;
+      }
+
+      .form-actions {
+        display: grid;
+        gap: 12px;
+        margin-top: 8px;
+      }
+
+      .note {
+        font-size: 0.9rem;
+        color: var(--ink-muted);
+      }
+
+      .progress-shell {
+        background: rgba(255, 255, 255, 0.12);
+        border-radius: 999px;
+        height: 20px;
+        overflow: hidden;
+        border: 1px solid rgba(201, 163, 77, 0.35);
+        margin: 20px 0 12px;
+      }
+
+      .progress-bar {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #30553d, #c9a34d);
+        transition: width 0.3s ease;
+      }
+
+      .status-list {
+        display: grid;
+        gap: 6px;
+        font-size: 0.95rem;
+      }
+
+      .final-message {
+        margin-top: 18px;
+        padding: 12px 16px;
+        border-radius: 14px;
+        background: rgba(201, 163, 77, 0.18);
+        font-weight: 600;
+        color: var(--parchment);
+        display: none;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 480px) {
+        h1 {
+          font-size: 1.85rem;
+        }
+
+        .card {
+          padding: 22px 18px 26px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section class="page active" id="page-intro">
+      <div class="card">
+        <div class="crest">H</div>
+        <h1>Hogwarts School of Witchcraft &amp; Wizardry</h1>
+        <div class="intro-grid">
+          <p>
+            By decree of the Headmistress, the enchanted parchment has found you. The
+            application quill is hovering politely. All you must do is begin.
+          </p>
+          <p class="seal">Official Invitation • Winter Term Intake</p>
+          <p>
+            Please ensure your owl is on standby, your wand is properly registered, and any
+            small dragons are politely bribed with snacks.
+          </p>
+        </div>
+        <button class="button" id="start-application">Begin the Application</button>
+      </div>
+    </section>
+
+    <section class="page" id="page-form">
+      <div class="card">
+        <h2>Student Application Scroll</h2>
+        <p class="note">All questions must be answered in triplicate. The quill insists.</p>
+        <form
+          id="hogwarts-form"
+          autocomplete="off"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+          data-1p-ignore="true"
+          data-lpignore="true"
+          data-bwignore="true"
+        >
+          <div>
+            <label for="firstName">First name</label>
+            <input id="firstName" name="firstName" required />
+          </div>
+          <div>
+            <label for="lastName">Last name</label>
+            <input id="lastName" name="lastName" required />
+          </div>
+          <div>
+            <label for="middleName">Middle name (if any)</label>
+            <input id="middleName" name="middleName" required />
+          </div>
+          <div>
+            <label for="owlName">Name of your owl</label>
+            <input id="owlName" name="owlName" required />
+          </div>
+          <div>
+            <label for="wandWood">Preferred wand wood</label>
+            <input id="wandWood" name="wandWood" required />
+          </div>
+          <div>
+            <label for="wandCore">Wand core</label>
+            <input id="wandCore" name="wandCore" required />
+          </div>
+          <div>
+            <label for="favoriteHouse">Preferred Hogwarts house</label>
+            <input id="favoriteHouse" name="favoriteHouse" required />
+          </div>
+          <div>
+            <label for="bestSpell">Best spell you have attempted</label>
+            <input id="bestSpell" name="bestSpell" required />
+          </div>
+          <div>
+            <label for="worstSpell">Worst spell you have attempted</label>
+            <input id="worstSpell" name="worstSpell" required />
+          </div>
+          <div>
+            <label for="pet">Other pet(s)</label>
+            <input id="pet" name="pet" required />
+          </div>
+          <div>
+            <label for="quidditch">Quidditch position of choice</label>
+            <input id="quidditch" name="quidditch" required />
+          </div>
+          <div>
+            <label for="broom">Current broom model</label>
+            <input id="broom" name="broom" required />
+          </div>
+          <div>
+            <label for="patronus">Patronus form</label>
+            <input id="patronus" name="patronus" required />
+          </div>
+          <div>
+            <label for="favoriteClass">Favorite magical subject</label>
+            <input id="favoriteClass" name="favoriteClass" required />
+          </div>
+          <div>
+            <label for="leastClass">Least favorite magical subject</label>
+            <input id="leastClass" name="leastClass" required />
+          </div>
+          <div>
+            <label for="signaturePotion">Signature potion</label>
+            <input id="signaturePotion" name="signaturePotion" required />
+          </div>
+          <div>
+            <label for="favoriteSnack">Favorite Great Hall snack</label>
+            <input id="favoriteSnack" name="favoriteSnack" required />
+          </div>
+          <div>
+            <label for="howler">Most recent howler received</label>
+            <input id="howler" name="howler" required />
+          </div>
+          <div>
+            <label for="studentId">Preferred student ID number</label>
+            <input id="studentId" name="studentId" required />
+          </div>
+          <div>
+            <label for="hogsmeade">Hogsmeade treat of choice</label>
+            <input id="hogsmeade" name="hogsmeade" required />
+          </div>
+          <div>
+            <label for="ghost">Favorite Hogwarts ghost</label>
+            <input id="ghost" name="ghost" required />
+          </div>
+          <div>
+            <label for="ditch">Number of times fallen in a ditch</label>
+            <input id="ditch" name="ditch" required />
+          </div>
+          <div>
+            <label for="bestPrank">Best prank pulled</label>
+            <input id="bestPrank" name="bestPrank" required />
+          </div>
+          <div>
+            <label for="worstPrank">Worst prank suffered</label>
+            <input id="worstPrank" name="worstPrank" required />
+          </div>
+          <div>
+            <label for="signatureColor">Signature robe color</label>
+            <input id="signatureColor" name="signatureColor" required />
+          </div>
+          <div>
+            <label for="library">Library aisle you get lost in</label>
+            <input id="library" name="library" required />
+          </div>
+          <div>
+            <label for="basilisk">What would you name a basilisk?</label>
+            <input id="basilisk" name="basilisk" required />
+          </div>
+          <div>
+            <label for="boggart">Boggart appears as</label>
+            <input id="boggart" name="boggart" required />
+          </div>
+          <div>
+            <label for="favoriteHoliday">Favorite magical holiday</label>
+            <input id="favoriteHoliday" name="favoriteHoliday" required />
+          </div>
+          <div>
+            <label for="snowball">Snowball accuracy rating</label>
+            <input id="snowball" name="snowball" required />
+          </div>
+          <div>
+            <label for="hiddenTalent">Hidden talent</label>
+            <input id="hiddenTalent" name="hiddenTalent" required />
+          </div>
+          <div>
+            <label for="creature">Creature you would befriend</label>
+            <input id="creature" name="creature" required />
+          </div>
+          <div>
+            <label for="detention">Preferred detention activity</label>
+            <input id="detention" name="detention" required />
+          </div>
+          <div>
+            <label for="hallPass">Secret passage you trust most</label>
+            <input id="hallPass" name="hallPass" required />
+          </div>
+          <div>
+            <label for="holidayPet">Holiday pet sweater size</label>
+            <input id="holidayPet" name="holidayPet" required />
+          </div>
+          <div>
+            <label for="home">Home address (approximate)</label>
+            <input id="home" name="home" required />
+          </div>
+          <div>
+            <label for="music">Favorite common room soundtrack</label>
+            <input id="music" name="music" required />
+          </div>
+          <div>
+            <label for="petPeeve">Magical pet peeve</label>
+            <input id="petPeeve" name="petPeeve" required />
+          </div>
+          <div>
+            <label for="studySnack">Study snack</label>
+            <input id="studySnack" name="studySnack" required />
+          </div>
+          <div>
+            <label for="spellSound">Preferred spell sound effect</label>
+            <input id="spellSound" name="spellSound" required />
+          </div>
+          <div>
+            <label for="ministry">Ministry department dream job</label>
+            <input id="ministry" name="ministry" required />
+          </div>
+          <div>
+            <label for="wandPolish">Wand polish preference</label>
+            <input id="wandPolish" name="wandPolish" required />
+          </div>
+          <div>
+            <label for="socks">Number of mismatched socks owned</label>
+            <input id="socks" name="socks" required />
+          </div>
+          <div>
+            <label for="secretPassword">Most dramatic password you've used</label>
+            <input id="secretPassword" name="secretPassword" required />
+          </div>
+          <div>
+            <label for="broomSong">Broom anthem</label>
+            <input id="broomSong" name="broomSong" required />
+          </div>
+          <div>
+            <label for="roommate">Roommate compatibility rating</label>
+            <input id="roommate" name="roommate" required />
+          </div>
+          <div>
+            <label for="favoriteBook">Favorite Hogwarts textbook</label>
+            <input id="favoriteBook" name="favoriteBook" required />
+          </div>
+          <div>
+            <label for="spellLimit">Max spells before breakfast</label>
+            <input id="spellLimit" name="spellLimit" required />
+          </div>
+          <div>
+            <label for="cauldron">Cauldron size</label>
+            <input id="cauldron" name="cauldron" required />
+          </div>
+          <div>
+            <label for="favoritePortrait">Favorite moving portrait</label>
+            <input id="favoritePortrait" name="favoritePortrait" required />
+          </div>
+          <div>
+            <label for="floorPlan">Best floor plan suggestion</label>
+            <input id="floorPlan" name="floorPlan" required />
+          </div>
+          <div>
+            <label for="winter">Ideal winter Hogsmeade outfit</label>
+            <input id="winter" name="winter" required />
+          </div>
+          <div>
+            <label for="story">Tell us a magical fun fact</label>
+            <input id="story" name="story" required />
+          </div>
+          <div>
+            <label for="signature">Signature flourish</label>
+            <input id="signature" name="signature" required />
+          </div>
+          <div>
+            <label for="finalQuestion">Finally, why Hogwarts?</label>
+            <input id="finalQuestion" name="finalQuestion" required />
+          </div>
+
+          <div class="form-actions">
+            <button class="button secondary" type="button" id="autofill">
+              Auto-Fill (Totally Not Cheating)
+            </button>
+            <button class="button" type="submit">Submit Application Scroll</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="page" id="page-processing">
+      <div class="card">
+        <h2>Owl Post Processing</h2>
+        <p>
+          Your parchment is being inspected by enchanted quills, nosy portraits, and a very
+          bored dragon. Please remain seated.
+        </p>
+        <div class="progress-shell">
+          <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <p id="progress-percent">0% complete</p>
+        <div class="status-list" id="status-list">
+          <div>Summoning quill ink...</div>
+        </div>
+        <div class="final-message" id="final-message">
+          Application accepted. Pending Approval.
+        </div>
+      </div>
+    </section>
+
+    <script>
+      const pages = {
+        intro: document.getElementById("page-intro"),
+        form: document.getElementById("page-form"),
+        processing: document.getElementById("page-processing"),
+      };
+
+      const startButton = document.getElementById("start-application");
+      const form = document.getElementById("hogwarts-form");
+      const autofillButton = document.getElementById("autofill");
+      const progressBar = document.getElementById("progress-bar");
+      const progressPercent = document.getElementById("progress-percent");
+      const statusList = document.getElementById("status-list");
+      const finalMessage = document.getElementById("final-message");
+
+      const statusSteps = [
+        "Summoning quill ink...",
+        "Consulting the Sorting Hat for readability...",
+        "Verifying owl handwriting authenticity...",
+        "Polishing the hall of trophies...",
+        "Enchanting the acceptance envelope...",
+        "Negotiating with a stubborn portrait...",
+        "Counting every bean in the jar of fate...",
+        "Waking the sleepy dragon in charge of stamps...",
+        "Sprinkling a little extra magic dust...",
+        "Sealing with a festive wax stamp...",
+      ];
+
+      const antiAutofillAttrs = {
+        autocomplete: "off",
+        autocapitalize: "off",
+        autocorrect: "off",
+        spellcheck: "false",
+        "data-1p-ignore": "true",
+        "data-lpignore": "true",
+        "data-bwignore": "true",
+      };
+
+      const autoFillData = {
+        middleName: "Nimbus",
+        owlName: "Sir Hootington III",
+        wandWood: "Breezy birch with dramatic flair",
+        wandCore: "Unicorn hair, lightly toasted",
+        favoriteHouse: "Whichever has the best snacks",
+        bestSpell: "Accio Christmas cookies",
+        worstSpell: "Leviosa (accidentally levitated the rug)",
+        pet: "One grumpy Kneazle named Muffin",
+        quidditch: "Scorekeeper with dramatic whistles",
+        broom: "Nimbus 2000-ish (with cup holders)",
+        patronus: "Golden retriever wearing a scarf",
+        favoriteClass: "Defense Against the Mildly Annoying",
+        leastClass: "History of Really Long Lectures",
+        signaturePotion: "Peppermint Cocoa Calming Draft",
+        favoriteSnack: "Treacle tart with a side of applause",
+        howler: "Reminder to stop naming gnomes after professors",
+        studentId: "9 3/4",
+        hogsmeade: "Butterbeer with extra foam mustache",
+        ghost: "The one who hums show tunes",
+        ditch: "Once, but it was on purpose",
+        bestPrank: "Enchanted the staircases to clap",
+        worstPrank: "Snoring spell during a pop quiz",
+        signatureColor: "Evergreen with festive sparkles",
+        library: "The forbidden aisle with cozy chairs",
+        basilisk: "Sir Wiggles, Esq.",
+        boggart: "A pop quiz about muggle taxes",
+        favoriteHoliday: "Yule Ball after-party",
+        snowball: "Olympic if the snow is enchanted",
+        hiddenTalent: "Summoning tea when conversations get awkward",
+        creature: "A puffskein named Sprinkles",
+        detention: "Polishing trophies while humming carols",
+        hallPass: "The one that smells like cinnamon rolls",
+        holidayPet: "Extra small with jingling charms",
+        home: "The coziest room of the Burrow-adjacent cottage",
+        music: "Lo-fi cauldron bubbling beats",
+        petPeeve: "Wands left on silent mode",
+        studySnack: "Pumpkin pasties and inspirational sticky notes",
+        spellSound: "A tasteful sparkle with jazz hands",
+        ministry: "Department of Magical Celebrations",
+        wandPolish: "Lavender-scented, extra glossy",
+        socks: "47, each with its own backstory",
+        secretPassword: "fluffy-snores-at-midnight",
+        broomSong: "I Will Survive (mid-flight remix)",
+        roommate: "10/10 if they like blanket forts",
+        favoriteBook: "Fantastic Beasts and Where to Brunch",
+        spellLimit: "12, plus one accidental sparkle",
+        cauldron: "Size: could fit a very tiny reindeer",
+        favoritePortrait: "The one that gives pep talks",
+        floorPlan: "Add cozy nooks to every corridor",
+        winter: "Scarlet scarf, green mittens, dramatic cloak swirl",
+        story: "Once brewed tea so good it appeased a poltergeist",
+        signature: "A heart dotting every i",
+        finalQuestion: "Because the candles float and the snacks appear",
+      };
+
+      document.querySelectorAll("#hogwarts-form input").forEach((input) => {
+        Object.entries(antiAutofillAttrs).forEach(([key, value]) => {
+          input.setAttribute(key, value);
+        });
+      });
+
+      function showPage(pageKey) {
+        Object.values(pages).forEach((page) => page.classList.remove("active"));
+        pages[pageKey].classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      startButton.addEventListener("click", () => showPage("form"));
+
+      autofillButton.addEventListener("click", () => {
+        Object.entries(autoFillData).forEach(([key, value]) => {
+          const field = document.getElementById(key);
+          if (field && !field.value) {
+            field.value = value;
+          }
+        });
+        autofillButton.textContent = "Auto-Fill Complete (Totally Legit)";
+      });
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          return;
+        }
+        showPage("processing");
+        startProcessing();
+      });
+
+      function startProcessing() {
+        finalMessage.style.display = "none";
+        progressBar.style.width = "0%";
+        progressPercent.textContent = "0% complete";
+        statusList.innerHTML = "<div>Summoning quill ink...</div>";
+
+        const duration = 60000;
+        const startTime = Date.now();
+        let currentStep = 0;
+
+        const timer = setInterval(() => {
+          const elapsed = Date.now() - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+          const percent = Math.round(progress * 100);
+          progressBar.style.width = `${percent}%`;
+          progressPercent.textContent = `${percent}% complete`;
+
+          const stepIndex = Math.min(
+            Math.floor((percent / 100) * statusSteps.length),
+            statusSteps.length - 1
+          );
+
+          if (stepIndex !== currentStep) {
+            currentStep = stepIndex;
+            const line = document.createElement("div");
+            line.textContent = statusSteps[stepIndex];
+            statusList.appendChild(line);
+          }
+
+          if (progress >= 1) {
+            clearInterval(timer);
+            finalMessage.style.display = "block";
+          }
+        }, 300);
+      }
+    </script>
+  </body>
+</html>
